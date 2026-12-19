@@ -39,7 +39,16 @@ button{cursor:pointer;background:linear-gradient(90deg,#ff9f1c,#ff416c);color:#f
   <div class="p" id="bl"><canvas id="mm" width="144" height="144"></canvas></div>
   <div class="p" id="br"><div id="spd">FOOT</div><div class="l" id="mode">PRESS F NEAR VEHICLE</div><div class="l" style="margin-top:6px">Health / Armor</div><div class="b"><div id="hb"></div></div><div class="l" style="margin-top:6px">Nitro / Afterburner</div><div class="b"><div id="nb"></div></div></div>
 </div>
-<div id="cine"><div id="cine-txt">WASTED</div></div>
+<div id="mob-ui" style="display:none;position:fixed;inset:0;pointer-events:none;z-index:12">
+  <div class="tb" id="m-l" style="bottom:26px;left:18px;width:64px;height:64px">◀</div>
+  <div class="tb" id="m-r" style="bottom:26px;left:92px;width:64px;height:64px">▶</div>
+  <div class="tb" id="m-up" style="bottom:98px;right:24px;width:68px;height:64px;background:rgba(16,185,129,.7)">GAS</div>
+  <div class="tb" id="m-dn" style="bottom:24px;right:24px;width:68px;height:64px;background:rgba(239,68,68,.7)">REV</div>
+  <div class="tb" id="m-f" style="bottom:98px;right:102px;width:68px;height:64px">CAR (F)</div>
+  <div class="tb" id="m-sh" style="bottom:24px;right:102px;width:68px;height:64px;background:rgba(245,158,11,.7)">FIRE</div>
+  <div class="tb" id="m-fly" style="bottom:172px;right:24px;width:146px;height:44px">NITRO / FLY UP</div>
+</div>
+<style>.tb{pointer-events:auto;position:absolute;background:rgba(15,23,42,.78);border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;font-weight:900;font-size:12px;display:grid;place-items:center;touch-action:none}</style>
 <div id="ui"><h1 id="t">VICE STREETS 3D</h1><p id="d">Massive morning open world! Hijack cars, raid the East Airport to steal planes (3★), or storm the North Military Base for Attack Helicopters & Fighter Jets (5★).</p><button onclick="startBtn()">Play Now</button></div>
 <script>document.write('<scr'+'ipt src="'+atob('aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvdGhyZWUuanMvcjEyOC90aHJlZS5taW4uanM=')+'"></scr'+'ipt>')</script>
 <script>
