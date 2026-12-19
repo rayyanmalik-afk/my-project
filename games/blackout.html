@@ -1299,8 +1299,6 @@ if(!running)beginGame();
 if(which==='main')$('signInButton').style.display='inline-block';
 
 
-function friendMessage(message,isError=false){$('friendStatus').textContent=message;$('friendStatus').style.color=isError?'#e5a49a':'#d8d0a8'}
-function readableAuthError(error){
 const known={
 'auth/email-already-in-use':'That email already has an account. Sign in instead.',
 'auth/invalid-email':'Enter a valid email address.',
