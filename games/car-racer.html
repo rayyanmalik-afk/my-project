@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vice Streets — Open World Action</title>
+<title>Vice Streets — Open World</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none}
 body,html{width:100%;height:100%;overflow:hidden;background:#0a0d16;font-family:system-ui,sans-serif;color:#fff}
@@ -112,34 +112,25 @@ let last=performance.now();
   zn(st.cpx,st.cpz,'#00f5d4','GETAWAY DROP');zn(st.gsx,st.gsz,'#2ecc71','PAY N SPRAY');
   drops.forEach(d=>{cx.fillStyle='#2ecc71';cx.fillRect(d.x-6,d.z-4,12,8)});
   peds.forEach(p=>{cx.fillStyle=p.cop?'#3a86ff':'#e0e6ed';cx.beginPath();cx.arc(p.x,p.z,6,0,7);cx.fill()});
-Use code with caution.
-const dv=(x,z,a,c,p)=>{cx.save();cx.translate(x,z);cx.rotate(a);cx.fillStyle=c;cx.fillRect(-16,-9,32,18);cx.fillStyle=p?'#fff':'#111';cx.fillRect(-6,-7,14,14);if(p){cx.fillStyle=Math.sin(t18)>0?'#f03':'#08f';cx.fillRect(-2,-7,4,14)}cx.restore()};
-cars.forEach(c=>dv(c.x,c.z,c.a,c.c,c.pol));
-if(st.inCar)dv(st.x,st.z,st.a,st.col,st.pol);else{cx.fillStyle='#ffbe0b';cx.beginPath();cx.arc(st.x,st.z,7,0,7);cx.fill()}
-shots.forEach(s=>{cx.fillStyle=s.e?'#ff3b5c':'#ffd166';cx.beginPath();cx.arc(s.x,s.z,3.5,0,7);cx.fill()});
-blds.forEach(b=>{cx.fillStyle='#151c2e';cx.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);cx.strokeStyle=b.c;cx.lineWidth=2.5;cx.strokeRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)});
-cx.restore();
-if(st.run){
-document.getElementById('spd').textContent=st.inCar?Math.round(Math.abs(st.v).36):'FOOT';
-document.getElementById('mode').textContent=st.inCar?'MPH (F TO EXIT)':'PRESS F NEAR CAR';
-document.getElementById('cash').textContent='$'+st.cash.toLocaleString();
-document.getElementById('hb').style.width=st.hp+'%';document.getElementById('nb').style.width=st.nit+'%';
-document.getElementById('wan').textContent='★'.repeat(st.wan)+'☆'.repeat(5-st.wan);
-mx.fillStyle='#0b101c';mx.fillRect(0,0,130,130);
-const dot=(x,z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc(65+Math.max(-58,Math.min(58,(x-st.x).07)),65+Math.max(-58,Math.min(58,(z-st.z).07)),r,0,7);mx.fill()};
-cars.forEach(c=>dot(c.x,c.z,c.pol&&st.wan?'#ff3b5c':'#6b7ca3',2.5));
-dot(st.cpx,st.cpz,'#00f5d4',4);dot(st.gsx,st.gsz,'#2ecc71',4);dot(st.x,st.z,'#ffbe0b',3.5);
-if(st.hp<=0){st.run=0;document.getElementById('hud').style.display='none';document.getElementById('ui').style.display='flex';document.getElementById('t').textContent='WASTED';document.getElementById('d').textContent='Final Cash: $'+st.cash.toLocaleString()}
-}
+  const dv=(x,z,a,c,p)=>{cx.save();cx.translate(x,z);cx.rotate(a);cx.fillStyle=c;cx.fillRect(-16,-9,32,18);cx.fillStyle=p?'#fff':'#111';cx.fillRect(-6,-7,14,14);if(p){cx.fillStyle=Math.sin(t*18)>0?'#f03':'#08f';cx.fillRect(-2,-7,4,14)}cx.restore()};
+  cars.forEach(c=>dv(c.x,c.z,c.a,c.c,c.pol));
+  if(st.inCar)dv(st.x,st.z,st.a,st.col,st.pol);else{cx.fillStyle='#ffbe0b';cx.beginPath();cx.arc(st.x,st.z,7,0,7);cx.fill()}
+  shots.forEach(s=>{cx.fillStyle=s.e?'#ff3b5c':'#ffd166';cx.beginPath();cx.arc(s.x,s.z,3.5,0,7);cx.fill()});
+  blds.forEach(b=>{cx.fillStyle='#151c2e';cx.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);cx.strokeStyle=b.c;cx.lineWidth=2.5;cx.strokeRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)});
+  cx.restore();
+  if(st.run){
+    document.getElementById('spd').textContent=st.inCar?Math.round(Math.abs(st.v)*.36):'FOOT';
+    document.getElementById('mode').textContent=st.inCar?'MPH (F TO EXIT)':'PRESS F NEAR CAR';
+    document.getElementById('cash').textContent='$'+st.cash.toLocaleString();
+    document.getElementById('hb').style.width=st.hp+'%';document.getElementById('nb').style.width=st.nit+'%';
+    document.getElementById('wan').textContent='★'.repeat(st.wan)+'☆'.repeat(5-st.wan);
+    mx.fillStyle='#0b101c';mx.fillRect(0,0,130,130);
+    const dot=(x,z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc(65+Math.max(-58,Math.min(58,(x-st.x)*.07)),65+Math.max(-58,Math.min(58,(z-st.z)*.07)),r,0,7);mx.fill()};
+    cars.forEach(c=>dot(c.x,c.z,c.pol&&st.wan?'#ff3b5c':'#6b7ca3',2.5));
+    dot(st.cpx,st.cpz,'#00f5d4',4);dot(st.gsx,st.gsz,'#2ecc71',4);dot(st.x,st.z,'#ffbe0b',3.5);
+    if(st.hp<=0){st.run=0;document.getElementById('hud').style.display='none';document.getElementById('ui').style.display='flex';document.getElementById('t').textContent='WASTED';document.getElementById('d').textContent='Final Cash: $'+st.cash.toLocaleString()}
+  }
 })(performance.now());
-
-
-
-### Quick Save & Test
-1. Verify **`</html>`** is at the very bottom of your GitHub editor.
-2. Click **Commit changes...**, wait ~15 seconds for Vercel to rebuild, open **`rayyangames.com`**, and press **`Ctrl + Shift + R`**.
-
-<FollowUp>
-Once you try out **Vice Streets** on **`rayyangames.com`**, let me know if you want to add **more weapons**, **helicopter/SWAT chases at 5 stars**, or **a weapon & vehicle shop**!
-</FollowUp>
-  
+</script>
+</body>
+</html>
