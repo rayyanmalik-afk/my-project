@@ -1289,7 +1289,13 @@ if(activeSessionId)detachSession(true);
 if(gameOver||won)resetGame();
 if(!running)beginGame();
 });
-
+$('startButton').addEventListener('click',()=>{
+if(paused){beginGame();return}
+if(activeSessionId)detachSession(true);
+if(gameOver||won)resetGame();
+if(!running)beginGame();
+});
+function authMessage(message,isError=false){$('authStatus').textContent=message;$('authStatus').style.color=isError?'#e5a49a':'#d8d0a8'}
 if(which==='main')$('signInButton').style.display='inline-block';
 }
 function authMessage(message,isError=false){$('authStatus').textContent=message;$('authStatus').style.color=isError?'#e5a49a':'#d8d0a8'}
