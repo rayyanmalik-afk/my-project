@@ -16,10 +16,17 @@ window.GAMES = [
     symbol: "🔦"
   },
   {
-    title: "Fighter Jet",
+    title: "Afterburners",
     description: "Take to the skies and shoot down enemy aircraft.",
     category: "Action",
     file: "games/base44-game.html",
     symbol: "✈️"
+  },
+  {
+    title: "Vice Velocity",
+    description: "Tear through a 3D neon city, drift corners, and outrun the cops.",
+    category: "Racing",
+    file: "games/car-racer.html",
+    symbol: "🏎️"
   }
 ];
