@@ -9,15 +9,10 @@ window.GAMES = [
     symbol: "🍔"
   },
   {
-    title: "Your Next Game",
-    description: "Replace this sample with your own game.",
-    category: "Other",
-    file: "games/your-game.html",
-    symbol: "✦"
+    title: "Blackout: The Liminal Maze",
+    description: "Navigate through a dark liminal maze.",
+    category: "Horror",
+    file: "games/blackout.html",
+    symbol: "🔦"
   }
 ];
-window.GAMES = [ ... ],
-  {
-  title: "Blackout: The Liminal Maze",
-  file: "games/blackout.html"
-}
