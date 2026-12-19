@@ -1,514 +1,117 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vice Velocity — 3D Street Racing</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #070a14; font-family: 'Segoe UI', system-ui, sans-serif; color: #fff; }
-    canvas { display: block; }
-    #game-canvas { width: 100%; height: 100%; }
-
-    #hud { position: fixed; inset: 0; pointer-events: none; display: none; }
-    .hud-top-left { position: absolute; top: 18px; left: 20px; display: flex; flex-direction: column; gap: 8px; }
-    .stat-box { background: rgba(10, 14, 24, 0.78); border: 1px solid rgba(255,255,255,0.14); padding: 10px 16px; border-radius: 10px; }
-    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #8fa1c7; }
-    .stat-val { font-size: 24px; font-weight: 800; }
-    #wanted-stars { font-size: 20px; letter-spacing: 3px; color: #3b4459; margin-top: 2px; }
-    #wanted-stars .active { color: #ff3b5c; text-shadow: 0 0 10px #ff3b5c; }
-
-    .hud-bottom-right { position: absolute; bottom: 20px; right: 24px; text-align: right; background: rgba(10, 14, 24, 0.82); border: 1px solid rgba(255,255,255,0.15); padding: 14px 20px; border-radius: 14px; min-width: 200px; }
-    #speed-num { font-size: 48px; font-weight: 900; line-height: 1; font-style: italic; color: #fff; }
-    #speed-unit { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #8fa1c7; }
-    .bar-wrap { margin-top: 10px; }
-    .bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin-top: 4px; }
-    #nitro-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #00d2ff, #3a7bd5); }
-    #health-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #2ecc71, #a8ff78); }
-
-    .hud-bottom-left { position: absolute; bottom: 20px; left: 20px; background: rgba(10, 14, 24, 0.85); border: 2px solid rgba(255,255,255,0.18); border-radius: 14px; padding: 6px; }
-    #minimap { border-radius: 9px; }
-
-    #center-alert { position: absolute; top: 22%; left: 50%; transform: translate(-50%, -50%); font-size: 28px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 4px 20px rgba(0,0,0,0.9); opacity: 0; transition: opacity 0.2s; }
-    .controls-hint { position: absolute; top: 18px; right: 20px; background: rgba(10,14,24,0.72); border: 1px solid rgba(255,255,255,0.1); padding: 10px 14px; border-radius: 10px; font-size: 12px; color: #b7c4e0; line-height: 1.6; }
-    kbd { background: rgba(255,255,255,0.15); padding: 2px 6px; border-radius: 4px; font-weight: 700; color: #fff; }
-
-    #overlay { position: fixed; inset: 0; background: radial-gradient(circle at center, rgba(16,22,40,0.88), rgba(5,7,13,0.97)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 20; padding: 20px; }
-    #overlay h1 { font-size: clamp(36px, 6vw, 64px); font-weight: 900; font-style: italic; letter-spacing: 2px; color: #ff416c; text-shadow: 0 0 25px rgba(255,65,108,0.5); }
-    #overlay p { max-width: 500px; color: #b7c4e0; margin: 14px 0 28px; font-size: 16px; line-height: 1.5; }
-    .btn { pointer-events: auto; background: linear-gradient(90deg, #ff416c, #ff4b2b); color: #fff; border: none; padding: 16px 44px; font-size: 18px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; border-radius: 99px; cursor: pointer; box-shadow: 0 8px 25px rgba(255,65,108,0.5); }
-    .btn:hover { transform: scale(1.04); }
-    #final-stats { display: none; margin-bottom: 24px; font-size: 20px; color: #ffd166; font-weight: 700; }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vice Velocity 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body,html{width:100%;height:100%;overflow:hidden;background:#050814;font-family:system-ui,sans-serif;color:#fff}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+.p{position:absolute;background:rgba(10,14,28,.82);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 16px}
+#tl{top:16px;left:16px} #tr{top:16px;right:16px;font-size:12px;color:#b8c7e0;line-height:1.5} #br{bottom:16px;right:16px;text-align:right;min-width:170px}
+.l{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#8fa1c7} .v{font-size:24px;font-weight:800}
+#spd{font-size:46px;font-weight:900;font-style:italic;line-height:1}
+.b{width:100%;height:7px;background:rgba(255,255,255,.15);border-radius:9px;overflow:hidden;margin-top:4px}
+#nb{width:100%;height:100%;background:#00d2ff} #hb{width:100%;height:100%;background:#2ecc71}
+#ui{position:fixed;inset:0;background:radial-gradient(circle,rgba(18,25,48,.92),rgba(5,7,14,.99));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:20}
+#ui h1{font-size:52px;font-weight:900;font-style:italic;color:#ff416c;margin-bottom:10px}
+#ui p{max-width:440px;color:#b8c7e0;margin-bottom:24px}
+button{cursor:pointer;background:linear-gradient(90deg,#ff416c,#ff4b2b);color:#fff;border:none;padding:16px 44px;font-size:18px;font-weight:800;border-radius:99px;text-transform:uppercase;letter-spacing:1.5px}
+</style>
 </head>
 <body>
-  <canvas id="game-canvas"></canvas>
-
-  <div id="hud">
-    <div class="hud-top-left">
-      <div class="stat-box">
-        <div class="stat-label">Score / Cash</div>
-        <div class="stat-val" id="score-val">$0</div>
-        <div class="stat-label" style="margin-top:6px;">Wanted Level</div>
-        <div id="wanted-stars">★★★★★</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Checkpoints</div>
-        <div class="stat-val" id="cp-val">0</div>
-      </div>
-    </div>
-
-    <div class="controls-hint">
-      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Drive</div>
-      <div><kbd>Space</kbd> Handbrake Drift</div>
-      <div><kbd>Shift</kbd> Nitro Boost</div>
-      <div><kbd>R</kbd> Reset Car</div>
-    </div>
-
-    <div id="center-alert">CHECKPOINT +$500!</div>
-
-    <div class="hud-bottom-left"><canvas id="minimap" width="150" height="150"></canvas></div>
-
-    <div class="hud-bottom-right">
-      <div id="speed-num">0</div>
-      <div id="speed-unit">MPH</div>
-      <div class="bar-wrap">
-        <div class="stat-label" style="display:flex;justify-content:space-between;"><span>Nitro</span><span>SHIFT</span></div>
-        <div class="bar-bg"><div id="nitro-fill"></div></div>
-      </div>
-      <div class="bar-wrap">
-        <div class="stat-label" style="display:flex;justify-content:space-between;"><span>Vehicle Armor</span><span id="hp-text">100%</span></div>
-        <div class="bar-bg"><div id="health-fill"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="overlay">
-    <h1 id="overlay-title">VICE VELOCITY</h1>
-    <p id="overlay-desc">Tear through a 3D neon metropolis, hit glowing street checkpoints, drift corners for cash, and outrun pursuing police cruisers.</p>
-    <div id="final-stats"></div>
-    <button class="btn" id="start-btn" onclick="startGame()">Hit The Streets</button>
-  </div>
-
-  <script>
-    const canvas = document.getElementById('game-canvas');
-    const ctx = canvas.getContext('2d');
-    const mCtx = document.getElementById('minimap').getContext('2d');
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="p" id="tl"><div class="l">Cash</div><div class="v" id="cash">$0</div><div class="l" style="margin-top:6px">Wanted</div><div id="wan" style="font-size:18px;color:#ff3b5c">☆☆☆☆☆</div></div>
+  <div class="p" id="tr"><b>WASD / Arrows</b> Drive<br><b>Space</b> Drift &nbsp;|&nbsp; <b>Shift</b> Nitro</div>
+  <div class="p" id="br"><div id="spd">0</div><div class="l">MPH</div><div class="l" style="margin-top:8px">Nitro</div><div class="b"><div id="nb"></div></div><div class="l" style="margin-top:8px">Armor</div><div class="b"><div id="hb"></div></div></div>
+</div>
+<div id="ui">
+  <h1 id="t">VICE VELOCITY</h1>
+  <p id="d">Race through a 3D neon city, drift corners for cash, hit checkpoints, and outrun police cruisers.</p>
+  <button onclick="go()">Hit The Streets</button>
+</div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),B=220,G=4,blds=[],cars=[],K={};
+const st={run:0,x:110,z:110,a:0,v:0,dr:0,nit:100,hp:100,cash:0,cp:0,wan:0,cpx:330,cpz:330};
+const pal=['#ff3b5c','#00f5d4','#ffbe0b','#8338ec','#3a86ff'];
+(onresize=()=>{cv.width=innerWidth;cv.height=innerHeight})();
+onkeydown=e=>K[e.code]=1; onkeyup=e=>K[e.code]=0;
+for(let x=-G;x<=G;x++)for(let z=-G;z<=G;z++)blds.push({x0:x*B-74,x1:x*B+74,z0:z*B-74,z1:z*B+74,h:90+Math.abs((x*7+z*13)%6)*28,c:pal[Math.abs(x+z)%5]});
+function go(){
+  Object.assign(st,{run:1,x:110,z:110,a:0,v:0,dr:0,nit:100,hp:100,cash:0,cp:0,wan:0,cpx:330,cpz:330});
+  cars.length=0;
+  for(let i=0;i<16;i++)cars.push({x:(i%5-2)*B+110,z:(Math.floor(i/5)-1)*B+110,pol:i<4,ax:i%2?'x':'z',d:i%4<2?1:-1,v:i<4?165:105,c:i<4?'#111625':pal[i%5],a:0});
+  document.getElementById('ui').style.display='none'; document.getElementById('hud').style.display='block';
+}
+function pr(wx,wy,wz,cx0,cy0,cz0,ca,sa,f){
+  const dx=wx-cx0,dy=wy-cy0,dz=wz-cz0,rx=dx*ca-dz*sa,rz=dx*sa+dz*ca;
+  return rz<=4?null:{x:cv.width/2+rx*(f/rz),y:cv.height/2-dy*(f/rz),s:f/rz};
+}
+function pl(pts,f,s){
+  if(pts.some(p=>!p))return;
+  cx.beginPath();cx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>cx.lineTo(p.x,p.y));cx.closePath();
+  if(f){cx.fillStyle=f;cx.fill()} if(s){cx.strokeStyle=s;cx.lineWidth=1.5;cx.stroke()}
+}
+function car(x,z,a,col,pol,t,cx0,cy0,cz0,ca,sa,f,bst){
+  const c=Math.cos(a),s=Math.sin(a),pt=(lx,ly,lz)=>pr(x+lx*c+lz*s,ly,z-lx*s+lz*c,cx0,cy0,cz0,ca,sa,f);
+  const b=[pt(-7,2,-14),pt(7,2,-14),pt(7,2,14),pt(-7,2,14)],u=[pt(-6,6,-13),pt(6,6,-13),pt(6,6,13),pt(-6,6,13)],r=[pt(-5,10,-7),pt(5,10,-7),pt(5,10,5),pt(-5,10,5)];
+  pl([b[0],b[1],u[1],u[0]],col,'#000');pl([b[1],b[2],u[2],u[1]],col,'#000');pl([b[3],b[0],u[0],u[3]],col,'#000');pl(u,col,'#222');pl(r,pol?'#fff':'#151c2e','#333');
+  const l1=pt(-4,4.5,-14.2),l2=pt(4,4.5,-14.2);
+  if(l1){cx.fillStyle='#ff1e42';cx.fillRect(l1.x-4,l1.y-2,8,4)} if(l2){cx.fillStyle='#ff1e42';cx.fillRect(l2.x-4,l2.y-2,8,4)}
+  if(bst&&l1&&l2){const fl=pt(0,3.5,-24-Math.random()*8);if(fl)pl([l1,l2,fl],'#00e5ff','#fff')}
+  if(pol){const s1=pt(-3,11,-1),s2=pt(3,11,-1),fl=Math.sin(t*18)>0;if(s1){cx.fillStyle=fl?'#f03':'#400';cx.fillRect(s1.x-4,s1.y-3,8,5)}if(s2){cx.fillStyle=!fl?'#08f':'#003';cx.fillRect(s2.x-4,s2.y-3,8,5)}}
+}
+let last=performance.now();
+(function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-last)/1000,.05),t=now*.001,hor=cv.height*.44,lim=G*B+110; last=now;
+  cx.fillStyle='#0b0f24';cx.fillRect(0,0,cv.width,hor); cx.fillStyle='#121826';cx.fillRect(0,hor,cv.width,cv.height-hor);
+  const fw=K.KeyW||K.ArrowUp,bk=K.KeyS||K.ArrowDown,lf=K.KeyA||K.ArrowLeft,rt=K.KeyD||K.ArrowRight,dr=K.Space,bst=(K.ShiftLeft||K.ShiftRight)&&st.nit>1&&fw&&st.run;
+  if(st.run){
+    st.v=fw?st.v+(bst?330:200)*dt:bk?st.v-250*dt:st.v*Math.pow(.28,dt);
+    st.nit=bst?Math.max(0,st.nit-28*dt):Math.min(100,st.nit+(dr&&Math.abs(st.v)>90?16:6)*dt);
+    st.v=Math.max(-120,Math.min(bst?440:300,st.v));
+    if(Math.abs(st.v)>8){const tr=(dr?2.7:2)*(st.v>0?1:-1);if(lf)st.a-=tr*dt;if(rt)st.a+=tr*dt}
+    st.dr+=((dr&&Math.abs(st.v)>100?(lf?-.32:rt?.32:0):0)-st.dr)*8*dt;
+    if(dr&&Math.abs(st.v)>120&&(lf||rt))st.cash+=Math.floor(150*dt);
+    const ma=st.a+st.dr*.5,nx=st.x+Math.sin(ma)*st.v*dt,nz=st.z+Math.cos(ma)*st.v*dt;
+    let hit=Math.abs(nx)>lim||Math.abs(nz)>lim||blds.some(b=>nx+10>b.x0&&nx-10<b.x1&&nz+10>b.z0&&nz-10<b.z1);
+    if(hit){if(Math.abs(st.v)>70)st.hp=Math.max(0,st.hp-Math.abs(st.v)*.06);st.v=-st.v*.35}else{st.x=nx;st.z=nz}
+    if(Math.hypot(st.x-st.cpx,st.z-st.cpz)<44){
+      st.cp++;st.cash+=500;st.hp=Math.min(100,st.hp+15);st.nit=100;if(st.cp%2===0&&st.wan<5)st.wan++;
+      st.cpx=(Math.floor(Math.random()*7)-3)*B+110;st.cpz=(Math.floor(Math.random()*7)-3)*B+110;
     }
-    window.addEventListener('resize', resize);
-    resize();
-
-    const BLOCK = 240;
-    const ROAD = 76;
-    const GRID = 5;
-    const buildings = new Array();
-    const roadNodes = new Array();
-    const palette = new Array('#ff3b5c', '#00f5d4', '#ffbe0b', '#8338ec', '#3a86ff');
-
-    for (let gx = -GRID; gx <= GRID; gx++) {
-      for (let gz = -GRID; gz <= GRID; gz++) {
-        const cx = gx * BLOCK;
-        const cz = gz * BLOCK;
-        roadNodes.push({ x: cx + BLOCK / 2, z: cz + BLOCK / 2 });
-        const lot = BLOCK - ROAD;
-        buildings.push({
-          minX: cx - lot / 2,
-          maxX: cx + lot / 2,
-          minZ: cz - lot / 2,
-          maxZ: cz + lot / 2,
-          h: 95 + ((Math.abs(gx * 7 + gz * 13) % 6) * 32),
-          neon: palette[Math.abs(gx + gz) % palette.length]
-        });
-      }
-    }
-
-    const state = {
-      running: false,
-      x: BLOCK / 2,
-      z: BLOCK / 2,
-      angle: 0,
-      speed: 0,
-      drift: 0,
-      nitro: 100,
-      health: 100,
-      score: 0,
-      checkpoints: 0,
-      wanted: 0,
-      shake: 0,
-      cpX: BLOCK * 1.5,
-      cpZ: BLOCK * 1.5
-    };
-
-    const traffic = new Array();
-    const carColors = new Array('#3a86ff', '#ffbe0b', '#8338ec', '#e0e6ed', '#06d6a0', '#fb5607');
-
-    function spawnTraffic() {
-      traffic.length = 0;
-      for (let i = 0; i < 20; i++) {
-        const isPolice = i < 5;
-        const node = roadNodes[i % roadNodes.length];
-        traffic.push({
-          x: node.x,
-          z: node.z,
-          isPolice: isPolice,
-          axis: i % 2 === 0 ? 'x' : 'z',
-          dir: i % 4 < 2 ? 1 : -1,
-          speed: isPolice ? 165 : 95 + (i % 5) * 14,
-          color: isPolice ? '#111625' : carColors[i % carColors.length],
-          angle: 0
-        });
-      }
-    }
-
-    function pickCheckpoint() {
-      let node;
-      do {
-        node = roadNodes[Math.floor(Math.random() * roadNodes.length)];
-      } while (Math.hypot(node.x - state.x, node.z - state.z) < 350);
-      state.cpX = node.x;
-      state.cpZ = node.z;
-    }
-
-    function showAlert(msg, col) {
-      const el = document.getElementById('center-alert');
-      el.textContent = msg;
-      el.style.color = col;
-      el.style.opacity = 1;
-      clearTimeout(el._t);
-      el._t = setTimeout(function() { el.style.opacity = 0; }, 1400);
-    }
-
-    function startGame() {
-      state.x = BLOCK / 2;
-      state.z = BLOCK / 2;
-      state.angle = 0;
-      state.speed = 0;
-      state.drift = 0;
-      state.nitro = 100;
-      state.health = 100;
-      state.score = 0;
-      state.checkpoints = 0;
-      state.wanted = 0;
-      state.running = true;
-      spawnTraffic();
-      pickCheckpoint();
-      document.getElementById('overlay').style.display = 'none';
-      document.getElementById('hud').style.display = 'block';
-    }
-
-    const keys = {};
-    window.addEventListener('keydown', function(e) {
-      keys[e.code] = true;
-      if (e.code === 'KeyR' && state.running) {
-        state.x = Math.round(state.x / BLOCK) * BLOCK + BLOCK / 2;
-        state.z = Math.round(state.z / BLOCK) * BLOCK + BLOCK / 2;
-        state.speed = 0;
-      }
+    cars.forEach(c=>{
+      if(c.pol&&st.wan>0){const ca=Math.atan2(st.x-c.x,st.z-c.z),cs=150+st.wan*25;c.x+=Math.sin(ca)*cs*dt;c.z+=Math.cos(ca)*cs*dt;c.a=ca}
+      else if(c.ax==='x'){c.x+=c.d*c.v*dt;c.a=c.d>0?1.57:-1.57;if(Math.abs(c.x)>lim)c.d*=-1}
+      else{c.z+=c.d*c.v*dt;c.a=c.d>0?0:3.14;if(Math.abs(c.z)>lim)c.d*=-1}
+      if(Math.hypot(c.x-st.x,c.z-st.z)<22){const pa=Math.atan2(st.x-c.x,st.z-c.z);st.x+=Math.sin(pa)*12;st.z+=Math.cos(pa)*12;st.hp=Math.max(0,st.hp-10);st.v*=.5;if(!c.pol&&!st.wan)st.wan=1}
     });
-    window.addEventListener('keyup', function(e) { keys[e.code] = false; });
-
-    function project(wx, wy, wz, camX, camY, camZ, cosA, sinA, fov) {
-      const dx = wx - camX;
-      const dy = wy - camY;
-      const dz = wz - camZ;
-      const rx = dx * cosA - dz * sinA;
-      const rz = dx * sinA + dz * cosA;
-      if (rz <= 4) return null;
-      const scale = fov / rz;
-      return {
-        x: canvas.width / 2 + rx * scale,
-        y: canvas.height / 2 - dy * scale,
-        z: rz,
-        scale: scale
-      };
-    }
-
-    function drawPoly(pts, fill, stroke) {
-      if (!pts || pts.some(function(p) { return !p; })) return;
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.closePath();
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-Use code with caution.
-if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
-}
-function draw3DBox(minX, minY, minZ, maxX, maxY, maxZ, camX, camY, camZ, cosA, sinA, fov, topCol, sideCol, trimCol) {
-const p000 = project(minX, minY, minZ, camX, camY, camZ, cosA, sinA, fov);
-const p100 = project(maxX, minY, minZ, camX, camY, camZ, cosA, sinA, fov);
-const p101 = project(maxX, minY, maxZ, camX, camY, camZ, cosA, sinA, fov);
-const p001 = project(minX, minY, maxZ, camX, camY, camZ, cosA, sinA, fov);
-const p010 = project(minX, maxY, minZ, camX, camY, camZ, cosA, sinA, fov);
-const p110 = project(maxX, maxY, minZ, camX, camY, camZ, cosA, sinA, fov);
-const p111 = project(maxX, maxY, maxZ, camX, camY, camZ, cosA, sinA, fov);
-const p011 = project(minX, maxY, maxZ, camX, camY, camZ, cosA, sinA, fov);
-if (!p000 && !p100 && !p101 && !p001) return;
-if (camZ < minZ) drawPoly(new Array(p000, p100, p110, p010), sideCol, '#1d253b');
-if (camZ > maxZ) drawPoly(new Array(p001, p101, p111, p011), sideCol, '#1d253b');
-if (camX < minX) drawPoly(new Array(p000, p001, p011, p010), '#0d1220', '#1d253b');
-if (camX > maxX) drawPoly(new Array(p100, p101, p111, p110), '#0d1220', '#1d253b');
-drawPoly(new Array(p010, p110, p111, p011), topCol, trimCol);
-}
-function drawCar3D(cx, cz, angle, bodyCol, isPolice, time, camX, camY, camZ, cosA, sinA, fov, isBoosting) {
-const ca = Math.cos(angle);
-const sa = Math.sin(angle);
-function localPt(lx, ly, lz) {
-return project(cx + lx * ca + lz * sa, ly, cz - lx * sa + lz * ca, camX, camY, camZ, cosA, sinA, fov);
-}
-const b0 = localPt(-7, 2, -15), b1 = localPt(7, 2, -15), b2 = localPt(7, 2, 15), b3 = localPt(-7, 2, 15);
-const t0 = localPt(-6.5, 6, -14), t1 = localPt(6.5, 6, -14), t2 = localPt(6.5, 6, 14), t3 = localPt(-6.5, 6, 14);
-const c0 = localPt(-5.5, 10, -8), c1 = localPt(5.5, 10, -8), c2 = localPt(5.5, 10, 5), c3 = localPt(-5.5, 10, 5);
-drawPoly(new Array(b0, b1, t1, t0), bodyCol, '#000');
-drawPoly(new Array(b1, b2, t2, t1), bodyCol, '#000');
-drawPoly(new Array(b3, b0, t0, t3), bodyCol, '#000');
-drawPoly(new Array(t0, t1, t2, t3), bodyCol, '#222');
-drawPoly(new Array(t0, t1, c1, c0), isPolice ? '#fff' : '#151c2e', '#000');
-drawPoly(new Array(c0, c1, c2, c3), isPolice ? '#fff' : '#0b0f1a', '#333');
-// Taillights
-const tlL = localPt(-5, 4.5, -15.2);
-const tlR = localPt(5, 4.5, -15.2);
-if (tlL) { ctx.fillStyle = '#ff1e42'; ctx.fillRect(tlL.x - 4 * tlL.scale * 10, tlL.y - 2, 8, 4); }
-if (tlR) { ctx.fillStyle = '#ff1e42'; ctx.fillRect(tlR.x - 4, tlR.y - 2, 8, 4); }
-// Nitro flame
-if (isBoosting) {
-const fl = localPt(0, 3.5, -24 - Math.random() * 8);
-if (fl && tlL && tlR) {
-drawPoly(new Array(tlL, tlR, fl), '#00e5ff', '#ffffff');
-}
-}
-// Police sirens
-if (isPolice) {
-const sL = localPt(-3, 11.2, -1);
-const sR = localPt(3, 11.2, -1);
-const flash = Math.sin(time * 18) > 0;
-if (sL) { ctx.fillStyle = flash ? '#ff0033' : '#550011'; ctx.beginPath(); ctx.arc(sL.x, sL.y, 5, 0, Math.PI * 2); ctx.fill(); }
-if (sR) { ctx.fillStyle = !flash ? '#0088ff' : '#002255'; ctx.beginPath(); ctx.arc(sR.x, sR.y, 5, 0, Math.PI * 2); ctx.fill(); }
-}
-}
-function drawMinimap() {
-mCtx.fillStyle = '#0c111d';
-mCtx.fillRect(0, 0, 150, 150);
-const s = 0.11;
-mCtx.save();
-mCtx.translate(75, 75);
-mCtx.strokeStyle = '#252e44';
-mCtx.lineWidth = 6;
-for (let g = -GRID; g <= GRID; g++) {
-const ox = (g * BLOCK + BLOCK / 2 - state.x) * s;
-mCtx.beginPath(); mCtx.moveTo(ox, -150); mCtx.lineTo(ox, 150); mCtx.stroke();
-const oz = (g * BLOCK + BLOCK / 2 - state.z) * s;
-mCtx.beginPath(); mCtx.moveTo(-150, oz); mCtx.lineTo(150, oz); mCtx.stroke();
-}
-for (let i = 0; i < traffic.length; i++) {
-const t = traffic[i];
-const dx = (t.x - state.x) * s;
-const dz = (t.z - state.z) * s;
-if (Math.abs(dx) < 75 && Math.abs(dz) < 75) {
-mCtx.fillStyle = t.isPolice && state.wanted > 0 ? '#ff3b5c' : '#7b8bb2';
-mCtx.beginPath(); mCtx.arc(dx, dz, t.isPolice ? 3.5 : 2.5, 0, Math.PI * 2); mCtx.fill();
-}
-}
-const cpx = Math.max(-68, Math.min(68, (state.cpX - state.x) * s));
-const cpz = Math.max(-68, Math.min(68, (state.cpZ - state.z) * s));
-mCtx.fillStyle = '#00f5d4';
-mCtx.beginPath(); mCtx.arc(cpx, cpz, 5, 0, Math.PI * 2); mCtx.fill();
-mCtx.rotate(state.angle);
-mCtx.fillStyle = '#ffbe0b';
-mCtx.beginPath(); mCtx.moveTo(0, -6); mCtx.lineTo(-4.5, 5); mCtx.lineTo(4.5, 5); mCtx.closePath(); mCtx.fill();
-mCtx.restore();
-}
-let last = performance.now();
-function loop(now) {
-requestAnimationFrame(loop);
-const dt = Math.min((now - last) / 1000, 0.05);
-last = now;
-const time = now * 0.001;
-// Sky & Ground Horizon
-const horizon = canvas.height * 0.44;
-const skyGrad = ctx.createLinearGradient(0, 0, 0, horizon);
-skyGrad.addColorStop(0, '#050814');
-skyGrad.addColorStop(1, '#181336');
-ctx.fillStyle = skyGrad;
-ctx.fillRect(0, 0, canvas.width, horizon);
-ctx.fillStyle = '#111622';
-ctx.fillRect(0, horizon, canvas.width, canvas.height - horizon);
-const forward = keys['KeyW'] || keys['ArrowUp'];
-const backward = keys['KeyS'] || keys['ArrowDown'];
-const left = keys['KeyA'] || keys['ArrowLeft'];
-const right = keys['KeyD'] || keys['ArrowRight'];
-const drift = keys['Space'];
-const boost = (keys['ShiftLeft'] || keys['ShiftRight']) && state.nitro > 1 && forward && state.running;
-if (state.running) {
-const maxSpd = boost ? 430 : 290;
-const acc = boost ? 320 : 190;
-if (forward) state.speed += acc * dt;
-else if (backward) state.speed -= 240 * dt;
-else state.speed *= Math.pow(0.28, dt);
-if (boost) state.nitro = Math.max(0, state.nitro - 28 * dt);
-else state.nitro = Math.min(100, state.nitro + (drift && Math.abs(state.speed) > 90 ? 16 : 6) * dt);
-state.speed = Math.max(-120, Math.min(maxSpd, state.speed));
-if (Math.abs(state.speed) > 8) {
-const turn = (drift ? 2.7 : 2.0) * (state.speed > 0 ? 1 : -1);
-if (left) state.angle -= turn * dt;
-if (right) state.angle += turn * dt;
-}
-const targetDrift = drift && Math.abs(state.speed) > 100 ? (left ? -0.32 : right ? 0.32 : 0) : 0;
-state.drift += (targetDrift - state.drift) * 8 * dt;
-if (drift && Math.abs(state.speed) > 120 && (left || right)) state.score += Math.floor(150 * dt);
-const moveA = state.angle + state.drift * 0.5;
-const nx = state.x + Math.sin(moveA) * state.speed * dt;
-const nz = state.z + Math.cos(moveA) * state.speed * dt;
-const limit = GRID * BLOCK + BLOCK / 2;
-let hit = Math.abs(nx) > limit || Math.abs(nz) > limit;
-for (let i = 0; i < buildings.length && !hit; i++) {
-const b = buildings[i];
-if (nx + 10 > b.minX && nx - 10 < b.maxX && nz + 10 > b.minZ && nz - 10 < b.maxZ) hit = true;
-}
-if (hit) {
-const imp = Math.abs(state.speed);
-if (imp > 70) {
-state.health = Math.max(0, state.health - imp * 0.06);
-state.shake = 10;
-}
-state.speed = -state.speed * 0.35;
-} else {
-state.x = nx;
-state.z = nz;
-}
-if (Math.hypot(state.x - state.cpX, state.z - state.cpZ) < 42) {
-state.checkpoints++;
-state.score += 500;
-state.health = Math.min(100, state.health + 15);
-state.nitro = 100;
-if (state.checkpoints % 2 === 0 && state.wanted < 5) {
-state.wanted++;
-showAlert('WANTED LEVEL ' + state.wanted + ' ★', '#ff3b5c');
-} else {
-showAlert('CHECKPOINT +$500!', '#00f5d4');
-}
-pickCheckpoint();
-}
-for (let i = 0; i < traffic.length; i++) {
-const t = traffic[i];
-if (t.isPolice && state.wanted > 0) {
-const ca = Math.atan2(state.x - t.x, state.z - t.z);
-const cs = 145 + state.wanted * 26;
-t.x += Math.sin(ca) * cs * dt;
-t.z += Math.cos(ca) * cs * dt;
-t.angle = ca;
-} else if (t.axis === 'x') {
-t.x += t.dir * t.speed * dt;
-t.angle = t.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-if (Math.abs(t.x) > limit) t.dir *= -1;
-} else {
-t.z += t.dir * t.speed * dt;
-t.angle = t.dir > 0 ? 0 : Math.PI;
-if (Math.abs(t.z) > limit) t.dir *= -1;
-}
-if (Math.hypot(t.x - state.x, t.z - state.z) < 22) {
-const pa = Math.atan2(state.x - t.x, state.z - t.z);
-state.x += Math.sin(pa) * 12;
-state.z += Math.cos(pa) * 12;
-state.health = Math.max(0, state.health - (t.isPolice ? 12 : 8));
-state.speed *= 0.5;
-state.shake = 8;
-if (!t.isPolice && state.wanted === 0) {
-state.wanted = 1;
-showAlert('HIT & RUN — WANTED ★', '#ff3b5c');
-}
-}
-}
-} else {
-state.angle = time * 0.35;
-}
-state.shake = Math.max(0, state.shake - 28 * dt);
-const sx = (Math.random() - 0.5) * state.shake;
-const sy = (Math.random() - 0.5) * state.shake;
-const camDist = 68;
-const camX = state.x - Math.sin(state.angle) * camDist + sx;
-const camZ = state.z - Math.cos(state.angle) * camDist;
-const camY = 30 + sy;
-const cosA = Math.cos(-state.angle);
-const sinA = Math.sin(-state.angle);
-const fov = canvas.width * 0.62;
-// Road Center Lines
-for (let g = -GRID; g <= GRID; g++) {
-const rx = g * BLOCK + BLOCK / 2;
-const p1 = project(rx, 0.2, state.z - 500, camX, camY, camZ, cosA, sinA, fov);
-const p2 = project(rx, 0.2, state.z + 500, camX, camY, camZ, cosA, sinA, fov);
-if (p1 && p2) {
-ctx.strokeStyle = 'rgba(255, 200, 87, 0.35)';
-ctx.lineWidth = 3;
-ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-}
-}
-// Checkpoint Beacon
-const cpProj = project(state.cpX, 2, state.cpZ, camX, camY, camZ, cosA, sinA, fov);
-const cpTop = project(state.cpX, 220, state.cpZ, camX, camY, camZ, cosA, sinA, fov);
-if (cpProj && cpTop) {
-ctx.strokeStyle = 'rgba(0, 245, 212, 0.45)';
-ctx.lineWidth = Math.max(6, 36 * cpProj.scale);
-ctx.beginPath(); ctx.moveTo(cpProj.x, cpProj.y); ctx.lineTo(cpTop.x, cpTop.y); ctx.stroke();
-}
-// Sort & Draw Nearby Buildings
-const visibleBuildings = buildings.filter(function(b) {
-return Math.hypot((b.minX + b.maxX) / 2 - state.x, (b.minZ + b.maxZ) / 2 - state.z) < 950;
-}).sort(function(a, b) {
-const da = Math.hypot((a.minX + a.maxX) / 2 - camX, (a.minZ + a.maxZ) / 2 - camZ);
-const db = Math.hypot((b.minX + b.maxX) / 2 - camX, (b.minZ + b.maxZ) / 2 - camZ);
-return db - da;
-});
-for (let i = 0; i < visibleBuildings.length; i++) {
-const b = visibleBuildings[i];
-draw3DBox(b.minX, 0, b.minZ, b.maxX, b.h, b.maxZ, camX, camY, camZ, cosA, sinA, fov, '#161d33', '#0e1324', b.neon);
-}
-// Draw Traffic & Player Car
-for (let i = 0; i < traffic.length; i++) {
-const t = traffic[i];
-if (Math.hypot(t.x - state.x, t.z - state.z) < 850) {
-drawCar3D(t.x, t.z, t.angle, t.color, t.isPolice, time, camX, camY, camZ, cosA, sinA, fov, false);
-}
-}
-drawCar3D(state.x, state.z, state.angle + state.drift, '#ff2a55', false, time, camX, camY, camZ, cosA, sinA, fov, boost);
-if (state.running) {
-document.getElementById('speed-num').textContent = Math.round(Math.abs(state.speed) * 0.48);
-document.getElementById('score-val').textContent = '$' + state.score.toLocaleString();
-document.getElementById('cp-val').textContent = state.checkpoints;
-document.getElementById('nitro-fill').style.width = state.nitro + '%';
-document.getElementById('health-fill').style.width = state.health + '%';
-document.getElementById('hp-text').textContent = Math.round(state.health) + '%';
-let starsHtml = '';
-for (let s = 1; s <= 5; s++) {
-starsHtml += '★';
-}
-document.getElementById('wanted-stars').innerHTML = starsHtml;
-drawMinimap();
-if (state.health <= 0) {
-state.running = false;
-document.getElementById('hud').style.display = 'none';
-document.getElementById('overlay').style.display = 'flex';
-document.getElementById('overlay-title').textContent = 'WRECKED!';
-document.getElementById('overlay-desc').textContent = 'Your car took too much damage on the streets.';
-const fs = document.getElementById('final-stats');
-fs.style.display = 'block';
-fs.textContent = 'Final Cash: $' + state.score.toLocaleString() + '  |  Checkpoints: ' + state.checkpoints;
-document.getElementById('start-btn').textContent = 'Race Again';
-}
-}
-}
-requestAnimationFrame(loop);
-
-
-
-### Step 3: Save and Play
-1. Click **Commit changes...** (and **Commit changes** in the pop-up).
-2. Wait ~15 seconds for Vercel to rebuild, open **`rayyangames.com`**, and press **`Ctrl + Shift + R`**.
-3. Click **Vice Velocity** and hit **Hit The Streets**—because this version has zero external links and uses an inline `onclick="startGame()"`, it will launch immediately!
-
-<FollowUp>
-Once you save **`games/car-racer.html`** and test it on **`rayyangames.com`**, let me know how the driving feels or if you want any upgrades!
-</FollowUp>
+  }else st.a=t*.35;
+  const cx0=st.x-Math.sin(st.a)*68,cz0=st.z-Math.cos(st.a)*68,cy0=30,ca=Math.cos(-st.a),sa=Math.sin(-st.a),f=cv.width*.62;
+  const p1=pr(st.cpx,2,st.cpz,cx0,cy0,cz0,ca,sa,f),p2=pr(st.cpx,220,st.cpz,cx0,cy0,cz0,ca,sa,f);
+  if(p1&&p2){cx.strokeStyle='rgba(0,245,212,.5)';cx.lineWidth=Math.max(6,36*p1.s);cx.beginPath();cx.moveTo(p1.x,p1.y);cx.lineTo(p2.x,p2.y);cx.stroke()}
+  blds.filter(b=>Math.hypot((b.x0+b.x1)/2-st.x,(b.z0+b.z1)/2-st.z)<900)
+    .sort((a,b)=>Math.hypot((b.x0+b.x1)/2-cx0,(b.z0+b.z1)/2-cz0)-Math.hypot((a.x0+a.x1)/2-cx0,(a.z0+a.z1)/2-cz0))
+    .forEach(b=>{
+      const p=[pr(b.x0,0,b.z0,cx0,cy0,cz0,ca,sa,f),pr(b.x1,0,b.z0,cx0,cy0,cz0,ca,sa,f),pr(b.x1,0,b.z1,cx0,cy0,cz0,ca,sa,f),pr(b.x0,0,b.z1,cx0,cy0,cz0,ca,sa,f),
+               pr(b.x0,b.h,b.z0,cx0,cy0,cz0,ca,sa,f),pr(b.x1,b.h,b.z0,cx0,cy0,cz0,ca,sa,f),pr(b.x1,b.h,b.z1,cx0,cy0,cz0,ca,sa,f),pr(b.x0,b.h,b.z1,cx0,cy0,cz0,ca,sa,f)];
+      if(cz0<b.z0)pl([p[0],p[1],p[5],p[4]],'#0e1324','#1d253b'); if(cz0>b.z1)pl([p[3],p[2],p[6],p[7]],'#0e1324','#1d253b');
+      if(cx0<b.x0)pl([p[0],p[3],p[7],p[4]],'#0a0e1a','#1d253b'); if(cx0>b.x1)pl([p[1],p[2],p[6],p[5]],'#0a0e1a','#1d253b');
+      pl([p[4],p[5],p[6],p[7]],'#161d33',b.c);
+    });
+  cars.forEach(c=>{if(Math.hypot(c.x-st.x,c.z-st.z)<800)car(c.x,c.z,c.a,c.c,c.pol,t,cx0,cy0,cz0,ca,sa,f,0)});
+  car(st.x,st.z,st.a+st.dr,'#ff2a55',0,t,cx0,cy0,cz0,ca,sa,f,bst);
+  if(st.run){
+    document.getElementById('spd').textContent=Math.round(Math.abs(st.v)*.48);
+    document.getElementById('cash').textContent='$'+st.cash.toLocaleString();
+    document.getElementById('nb').style.width=st.nit+'%'; document.getElementById('hb').style.width=st.hp+'%';
+    document.getElementById('wan').textContent='★'.repeat(st.wan)+'☆'.repeat(5-st.wan);
+    if(st.hp<=0){st.run=0;document.getElementById('hud').style.display='none';document.getElementById('ui').style.display='flex';document.getElementById('t').textContent='WRECKED!';document.getElementById('d').textContent='Final Cash: $'+st.cash.toLocaleString()+' | Checkpoints: '+st.cp}
+  }
+})(performance.now());
+</script>
+</body>
+</html>
