@@ -1290,7 +1290,7 @@ if(gameOver||won)resetGame();
 if(!running)beginGame();
 });
 $('startButton').addEventListener('click',()=>{
-if(paused){beginGame();return}
+
 if(activeSessionId)detachSession(true);
 if(gameOver||won)resetGame();
 if(!running)beginGame();
