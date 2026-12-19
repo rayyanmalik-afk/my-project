@@ -1290,9 +1290,6 @@ if(gameOver||won)resetGame();
 if(!running)beginGame();
 });
 
-$('mainMenu').style.display=which==='main'?'block':'none';
-$('accountPanel').style.display=which==='auth'?'block':'none';
-$('onlinePanel').style.display=which==='online'?'block':'none';
 if(which==='main')$('signInButton').style.display='inline-block';
 }
 function authMessage(message,isError=false){$('authStatus').textContent=message;$('authStatus').style.color=isError?'#e5a49a':'#d8d0a8'}
