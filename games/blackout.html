@@ -165,15 +165,12 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,deleteUser} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,collection,getDoc,setDoc,updateDoc,deleteDoc,query,where,onSnapshot,serverTimestamp,arrayUnion,arrayRemove,runTransaction,increment} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-
+const initializeApp=()=>({}),getAuth=()=>null,createUserWithEmailAndPassword=()=>{},signInWithEmailAndPassword=()=>{},onAuthStateChanged=()=>{},signOut=()=>{},deleteUser=()=>{};
+const getFirestore=()=>null,doc=()=>{},collection=()=>{},getDoc=()=>{},setDoc=()=>{},updateDoc=()=>{},deleteDoc=()=>{},query=()=>{},where=()=>{},onSnapshot=()=>()=>{},serverTimestamp=()=>{},arrayUnion=()=>{},arrayRemove=()=>{},runTransaction=()=>{},increment=()=>{};
 const $=id=>document.getElementById(id);
 const loadingEl=$('loading');
 const overlay=$('overlay');
 const hud=$('hud');
-
 // Add your Firebase Web App configuration here.
 const firebaseConfig={
 apiKey:"PASTE_FIREBASE_API_KEY_HERE",
@@ -183,7 +180,6 @@ storageBucket:"PASTE_PROJECT_ID_HERE.appspot.com",
 messagingSenderId:"PASTE_MESSAGING_SENDER_ID_HERE",
 appId:"PASTE_FIREBASE_APP_ID_HERE"
 };
-
 const firebaseConfigured=Object.values(firebaseConfig).every(v=>typeof v==='string'&&v&&!v.startsWith('PASTE_'));
 let firebaseApp=null,auth=null,db=null,currentUser=null,currentProfile=null;
 let activeSessionId=null,activeSessionRef=null,activeWorldRef=null,isSessionHost=false;
@@ -192,7 +188,6 @@ let friendProfileUnsubs=[];
 let presenceTimer=null,lastNetSync=0,remoteWorldState=null,accountLoginInProgress=false;
 const remotePlayers=new Map(),remotePlayerMeshes=new Map();
 const FIREBASE_SETUP_MESSAGE='Online play is not configured yet. Add your Firebase configuration first.';
-
 let scene,camera,renderer,composer,flashlight,flashlightTarget;
 let running=false,paused=false,gameOver=false,won=false;
 let lastTime=0,elapsed=0,yaw=0,pitch=0;
