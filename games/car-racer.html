@@ -178,22 +178,18 @@ function startBtn(){
   document.getElementById('cine').style.display='none';document.getElementById('cine-txt').style.opacity=0;document.getElementById('cine-txt').style.transform='scale(1.6)';
   vehs.forEach(c=>scn.remove(c.m.g));vehs.length=0;peds.forEach(p=>scn.remove(p.g));peds.length=0;shots.forEach(s=>scn.remove(s.m));shots.length=0;crates.forEach(c=>scn.remove(c.m));crates.length=0;rotors.length=0;
 
-  // Starter Car + Weapon Crates
   vehs.push({m:mkVeh('car',0xff2a55,0),type:'car',x:38,y:0,z:36,a:0,v:0,ai:'park',d:0,col:0xff2a55,pol:0,crew:0});
-  spawnCrate(26,38,1);spawnCrate(96,32,2);spawnCrate(-32,96,3);spawnCrate(-20,0,-290,2);
+  spawnCrate(26,38,1);spawnCrate(96,32,2);spawnCrate(-32,96,3);spawnCrate(-20,-290,2);
 
-  // Airport Parked Planes
   vehs.push({m:mkVeh('plane',0xf8fafc,0),type:'plane',x:390,y:0,z:-80,a:0,v:0,ai:'park',d:0,col:0xf8fafc,pol:0,crew:0});
   vehs.push({m:mkVeh('plane',0x38bdf8,0),type:'plane',x:390,y:0,z:120,a:3.14,v:0,ai:'park',d:0,col:0x38bdf8,pol:0,crew:0});
 
-  // Military Base Attack Helis & Fighter Jets (Active + Parked)
   vehs.push({m:mkVeh('heli',0x365314,1),type:'heli',x:-90,y:0,z:-330,a:0,v:0,ai:'park',d:0,col:0x365314,pol:1,crew:0});
   vehs.push({m:mkVeh('jet',0x475569,1),type:'jet',x:40,y:0,z:-340,a:0,v:0,ai:'park',d:0,col:0x475569,pol:1,crew:0});
   vehs.push({m:mkVeh('heli',0x1a2e05,1),type:'heli',x:-140,y:26,z:-380,a:0,v:22,ai:'milHeli',d:1,col:0x1a2e05,pol:1,crew:0});
   vehs.push({m:mkVeh('heli',0x1a2e05,1),type:'heli',x:80,y:30,z:-390,a:0,v:22,ai:'milHeli',d:1,col:0x1a2e05,pol:1,crew:0});
 
-  // City Traffic & Police Cruisers
-  for(let i=0;i<22;i++){const pol=i<6,col=pol?0x111827:pal[i%5];vehs.push({m:mkVeh('car',col,pol),type:'car',x:(i%6-4)*B+32,z:(Math.floor(i/6)-1)*B+32,a:0,v:pol?24:15,ai:i%2?'x':'z',d:i%4<2?1:-1,col,pol,crew:pol?2:0})}
+  for(let i=0;i<22;i++){const pol=i<6,col=pol?0x111827:pal[i%5];vehs.push({m:mkVeh('car',col,pol),type:'car',x:(i%6-4)*B+32,y:0,z:(Math.floor(i/6)-1)*B+32,a:0,v:pol?24:15,ai:i%2?'x':'z',d:i%4<2?1:-1,col,pol,crew:pol?2:0})}
   for(let i=0;i<24;i++){const cop=i<5;peds.push({g:mkPed(cop?0x1d4ed8:0xf97316,cop),x:(i%7-5)*B+22,z:(Math.floor(i/7)-1)*B+22,a:Math.random()*6.28,cop,hp:cop?70:35})}
   ncp();document.getElementById('ui').style.display='none';document.getElementById('hud').style.display='block';
 }
@@ -253,10 +249,7 @@ let last=performance.now();
     if(st.wan>0&&st.polWait>0)st.polWait=Math.max(0,st.polWait-dt);
     const copsActive=st.wan>0&&st.polWait<=0;
 
-    // Restricted Military Base Check (5 Stars!)
-    if(st.x>-212&&st.x<172&&st.z>-460&&st.z<-270&&st.wan<5){
-      addCrime(5,'RESTRICTED MILITARY BASE — 5 STARS!',1);
-    }
+    if(st.x>-212&&st.x<172&&st.z>-460&&st.z<-270&&st.wan<5)addCrime(5,'RESTRICTED MILITARY BASE — 5 STARS!',1);
 
     const isAir=st.inVeh&&(st.vType==='plane'||st.vType==='heli'||st.vType==='jet');
     if(st.inVeh){
@@ -315,7 +308,6 @@ let last=performance.now();
         }else if(c.ai==='x'){c.x+=c.d*c.v*dt;c.a=c.d>0?1.57:-1.57;if(c.x>210||c.x<-430)c.d*=-1}
         else{c.z+=c.d*c.v*dt;c.a=c.d>0?0:3.14;if(c.z>430||c.z<-210)c.d*=-1}
 
-        // Smooth Non-Lethal Bumper Separation
         if(Math.abs(c.y-st.y)<3&&Math.hypot(c.x-st.x,c.z-st.z)<(st.inVeh?3.8:2.5)){
           const pa=Math.atan2(st.x-c.x,st.z-c.z);
           st.x+=Math.sin(pa)*1.2;st.z+=Math.cos(pa)*1.2;
@@ -334,62 +326,56 @@ let last=performance.now();
         const spd=d>8?11:7.5,px=p.x+Math.sin(p.a)*spd*dt,pz=p.z+Math.cos(p.a)*spd*dt;
         if(!blds.some(b=>px+.7>b.x0&&px-.7<b.x1&&pz+.7>b.z0&&pz-.7<b.z1)){p.x=px;p.z=pz}
         if(!st.inVeh&&d<2.1){triggerEnd('BUSTED','#38bdf8');break}
-if(d<36&&Math.random()<dt*1.1){const m=new THREE.Mesh(new THREE.SphereGeometry(.2,6,6),new THREE.MeshBasicMaterial({color:0xff3b5c}));m.position.set(p.x,1.3,p.z);scn.add(m);shots.push({m,vx:Math.sin(p.a)*58,vy:0,vz:Math.cos(p.a)*58,l:.65,e:1,dmg:3})}
-}else{
-if(Math.random()<dt)p.a+=(Math.random()-.5)*2;
-const px=p.x+Math.sin(p.a)5.5dt,pz=p.z+Math.cos(p.a)5.5dt;
-if(!blds.some(b=>px+.8>b.x0&&px-.8<b.x1&&pz+.8>b.z0&&pz-.8<b.z1)){p.x=px;p.z=pz}else p.a+=3.14;
-}
-p.g.position.set(p.x,0,p.z);p.g.rotation.y=p.a;
-if(st.inVeh&&st.y<2&&Math.abs(st.v)>14&&Math.hypot(p.x-st.x,p.z-st.z)<2.8){st.cash+=200;scn.remove(p.g);peds.splice(i,1);addCrime(p.cop?2:1,p.cop?'OFFICER DOWN +$200':'+$200')}
-}
-for(let i=shots.length-1;i>=0;i--){
-const s=shots[i];s.m.position.x+=s.vx*dt;s.m.position.y+=(s.vy||0)dt;s.m.position.z+=s.vzdt;s.l-=dt;
-const sx=s.m.position.x,sy=s.m.position.y,sz=s.m.position.z;
-if(s.e&&Math.hypot(sx-st.x,sz-st.z)<3&&Math.abs(sy-st.y)<3.5){st.hp=Math.max(0,st.hp-(st.inVeh?2:s.dmg));s.l=0}
-if(!s.e){
-const pi=peds.findIndex(p=>Math.hypot(p.x-sx,p.z-sz)<(s.rocket?6:2.2)&&sy<4);
-if(pi>-1){peds[pi].hp-=s.dmg;s.l=0;if(peds[pi].hp<=0){const wasCop=peds[pi].cop;st.cash+=wasCop?350:200;scn.remove(peds[pi].g);peds.splice(pi,1);addCrime(wasCop?2:1,wasCop?'OFFICER ELIMINATED +$350':'+$200')}}
-}
-if(s.l<=0||sy<0||(sy<12&&blds.some(b=>sx>b.x0&&sx<b.x1&&sz>b.z0&&sz<b.z1))){scn.remove(s.m);shots.splice(i,1)}
-}
-if(pVeh){pVeh.g.visible=!!st.inVeh;pVeh.g.position.set(st.x,st.y,st.z);pVeh.g.rotation.y=st.a}
-pPed.visible=!st.inVeh;pPed.position.set(st.x,0,st.z);pPed.rotation.y=st.a;
-if(!st.drag)st.yaw*=Math.pow(.04,dt);
-const lookA=st.a+st.yaw,dist=isAir?18:st.inVeh?11.5:6.5,ht=isAir?6.5:st.inVeh?4.8:3.4;
-const tx=st.x-Math.sin(lookA)*dist,tz=st.z-Math.cos(lookA)dist,ty=st.y+ht+st.pitch6;
-st.camX+=(tx-st.camX)8dt;st.camY+=(ty-st.camY)8dt;st.camZ+=(tz-st.camZ)8dt;
-cam.position.set(st.camX,st.camY,st.camZ);cam.lookAt(st.x+Math.sin(st.a)*5,st.y+1.6,st.z+Math.cos(st.a)*5);
-document.getElementById('spd').textContent=isAir?Math.round(st.v*3)+' KTS':st.inVeh?Math.round(Math.abs(st.v)*2.5):'FOOT';
-document.getElementById('mode').textContent=isAir?'ALT '+Math.round(st.y)+'m (SPACE/C)':st.inVeh?'MPH (F TO EXIT)':'PRESS F NEAR VEHICLE';
-document.getElementById('cash').textContent='$'+st.cash.toLocaleString();
-document.getElementById('hb').style.width=st.hp+'%';document.getElementById('nb').style.width=st.nit+'%';
-document.getElementById('wan').textContent='★'.repeat(st.wan)+'☆'.repeat(5-st.wan);
-const ptEl=document.getElementById('police-timer');
-if(st.wan>0&&st.polWait>0){ptEl.style.display='block';ptEl.textContent='POLICE ARRIVE IN: '+Math.ceil(st.polWait)+'s'}
-else if(st.wan>=4){ptEl.style.display='block';ptEl.textContent='MILITARY & HELIS ENGAGED!'}
-else if(st.wan>0){ptEl.style.display='block';ptEl.textContent='POLICE IN PURSUIT!'}
-else ptEl.style.display='none';
-mx.fillStyle='#0f172a';mx.fillRect(0,0,144,144);
-const dot=(x,z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc(72+Math.max(-64,Math.min(64,(x-st.x).16)),72+Math.max(-64,Math.min(64,(z-st.z).16)),r,0,7);mx.fill()};
-dot(390,30,'#facc15',5);dot(-20,-365,'#ef4444',5);
-vehs.forEach(c=>dot(c.x,c.z,c.type!=='car'?'#38bdf8':c.pol&&copsActive?'#ff3b5c':'#94a3b8',c.type!=='car'?3.5:2.2));
-dot(st.cpx,st.cpz,'#00bbf9',4.5);dot(st.gsx,st.gsz,'#10b981',4.5);dot(st.x,st.z,'#ffffff',4);
-if(st.hp<=0)triggerEnd('WASTED','#ff3b5c');
-}else{pPed.visible=0;cam.position.set(Math.sin(t*.25)110,48,Math.cos(t.25)*110);cam.lookAt(0,10,0)}
-ren.render(scn,cam);
+        if(d<36&&Math.random()<dt*1.1){const m=new THREE.Mesh(new THREE.SphereGeometry(.2,6,6),new THREE.MeshBasicMaterial({color:0xff3b5c}));m.position.set(p.x,1.3,p.z);scn.add(m);shots.push({m,vx:Math.sin(p.a)*58,vy:0,vz:Math.cos(p.a)*58,l:.65,e:1,dmg:3})}
+      }else{
+        if(Math.random()<dt)p.a+=(Math.random()-.5)*2;
+        const px=p.x+Math.sin(p.a)*5.5*dt,pz=p.z+Math.cos(p.a)*5.5*dt;
+        if(!blds.some(b=>px+.8>b.x0&&px-.8<b.x1&&pz+.8>b.z0&&pz-.8<b.z1)){p.x=px;p.z=pz}else p.a+=3.14;
+      }
+      p.g.position.set(p.x,0,p.z);p.g.rotation.y=p.a;
+      if(st.inVeh&&st.y<2&&Math.abs(st.v)>14&&Math.hypot(p.x-st.x,p.z-st.z)<2.8){st.cash+=200;scn.remove(p.g);peds.splice(i,1);addCrime(p.cop?2:1,p.cop?'OFFICER DOWN +$200':'+$200')}
+    }
+
+    for(let i=shots.length-1;i>=0;i--){
+      const s=shots[i];s.m.position.x+=s.vx*dt;s.m.position.y+=(s.vy||0)*dt;s.m.position.z+=s.vz*dt;s.l-=dt;
+      const sx=s.m.position.x,sy=s.m.position.y,sz=s.m.position.z;
+      if(s.e&&Math.hypot(sx-st.x,sz-st.z)<3&&Math.abs(sy-st.y)<3.5){st.hp=Math.max(0,st.hp-(st.inVeh?2:s.dmg));s.l=0}
+      if(!s.e){
+        const pi=peds.findIndex(p=>Math.hypot(p.x-sx,p.z-sz)<(s.rocket?6:2.2)&&sy<4);
+        if(pi>-1){peds[pi].hp-=s.dmg;s.l=0;if(peds[pi].hp<=0){const wasCop=peds[pi].cop;st.cash+=wasCop?350:200;scn.remove(peds[pi].g);peds.splice(pi,1);addCrime(wasCop?2:1,wasCop?'OFFICER ELIMINATED +$350':'+$200')}}
+      }
+      if(s.l<=0||sy<0||(sy<12&&blds.some(b=>sx>b.x0&&sx<b.x1&&sz>b.z0&&sz<b.z1))){scn.remove(s.m);shots.splice(i,1)}
+    }
+
+    if(pVeh){pVeh.g.visible=!!st.inVeh;pVeh.g.position.set(st.x,st.y,st.z);pVeh.g.rotation.y=st.a}
+    pPed.visible=!st.inVeh;pPed.position.set(st.x,0,st.z);pPed.rotation.y=st.a;
+
+    if(!st.drag)st.yaw*=Math.pow(.04,dt);
+    const lookA=st.a+st.yaw,dist=isAir?18:st.inVeh?11.5:6.5,ht=isAir?6.5:st.inVeh?4.8:3.4;
+    const tx=st.x-Math.sin(lookA)*dist,tz=st.z-Math.cos(lookA)*dist,ty=st.y+ht+st.pitch*6;
+    st.camX+=(tx-st.camX)*8*dt;st.camY+=(ty-st.camY)*8*dt;st.camZ+=(tz-st.camZ)*8*dt;
+    cam.position.set(st.camX,st.camY,st.camZ);cam.lookAt(st.x+Math.sin(st.a)*5,st.y+1.6,st.z+Math.cos(st.a)*5);
+
+    document.getElementById('spd').textContent=isAir?Math.round(st.v*3)+' KTS':st.inVeh?Math.round(Math.abs(st.v)*2.5):'FOOT';
+    document.getElementById('mode').textContent=isAir?'ALT '+Math.round(st.y)+'m (SPACE/C)':st.inVeh?'MPH (F TO EXIT)':'PRESS F NEAR VEHICLE';
+    document.getElementById('cash').textContent='$'+st.cash.toLocaleString();
+    document.getElementById('hb').style.width=st.hp+'%';document.getElementById('nb').style.width=st.nit+'%';
+    document.getElementById('wan').textContent='★'.repeat(st.wan)+'☆'.repeat(5-st.wan);
+    const ptEl=document.getElementById('police-timer');
+    if(st.wan>0&&st.polWait>0){ptEl.style.display='block';ptEl.textContent='POLICE ARRIVE IN: '+Math.ceil(st.polWait)+'s'}
+    else if(st.wan>=4){ptEl.style.display='block';ptEl.textContent='MILITARY & HELIS ENGAGED!'}
+    else if(st.wan>0){ptEl.style.display='block';ptEl.textContent='POLICE IN PURSUIT!'}
+    else ptEl.style.display='none';
+
+    mx.fillStyle='#0f172a';mx.fillRect(0,0,144,144);
+    const dot=(x,z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc(72+Math.max(-64,Math.min(64,(x-st.x)*.16)),72+Math.max(-64,Math.min(64,(z-st.z)*.16)),r,0,7);mx.fill()};
+    dot(390,30,'#facc15',5);dot(-20,-365,'#ef4444',5);
+    vehs.forEach(c=>dot(c.x,c.z,c.type!=='car'?'#38bdf8':c.pol&&copsActive?'#ff3b5c':'#94a3b8',c.type!=='car'?3.5:2.2));
+    dot(st.cpx,st.cpz,'#00bbf9',4.5);dot(st.gsx,st.gsz,'#10b981',4.5);dot(st.x,st.z,'#ffffff',4);
+    if(st.hp<=0)triggerEnd('WASTED','#ff3b5c');
+  }else{pPed.visible=0;cam.position.set(Math.sin(t*.25)*110,48,Math.cos(t*.25)*110);cam.lookAt(0,10,0)}
+  ren.render(scn,cam);
 })(performance.now());
-
-### Step 5: Save & Play
-1. Verify **`</html>`** is at the very bottom of your GitHub editor (all 3 parts stayed 100% intact above!).
-2. Click **Commit changes...**, wait ~15 seconds for Vercel to rebuild, open **`rayyangames.com`**, and press **`Ctrl + Shift + R`**.
-
-### Quick Map Guide
-* **Your Radar (Bottom-Left):**
-  * **Yellow Dot (East):** International Airport — steal parked airliners (`3 Stars`).
-  * **Red Dot (North):** Fort Zancudo Military Base — enter for `5 Stars`, dodge patrolling **Attack Helicopters**, and hijack the parked **Attack Heli** or **Stealth Fighter Jet**!
-  * **Cyan Dot:** \$1,000 Getaway Drops | **Green Dot:** Pay 'n' Spray (clears all wanted stars & repairs damage).
-
-<FollowUp>
-Once you save all 3 parts and test the **Airport & Military Base** on **`rayyangames.com`**, let me know how the flying and military chases feel!
-</FollowUp>
+</script>
+</body>
+</html>
