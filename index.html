@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b13">
+  <title>PLAYROOM — Your Game Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow glow-one"></div><div class="glow glow-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">P</span> PLAYROOM</a>
+    <nav><a href="#games">Games</a><a href="#how">Add a game</a></nav>
+    <a class="github-link" href="#how">YOUR GAME LIBRARY</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> YOUR PERSONAL ARCADE</div>
+        <h1>Pick a game.<br><span>Lose track of time.</span></h1>
+        <p>All your games in one place. Choose something to play and jump straight in.</p>
+        <a class="primary-btn" href="#games">Explore games <span>↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="floating-card card-back">✦</div>
+        <div class="console"><div class="console-screen"><span>READY</span><b>PRESS<br>START</b></div><div class="console-controls"><i></i><i></i><i></i></div></div>
+        <div class="floating-card card-front">▶</div>
+      </div>
+    </section>
+
+    <section class="library" id="games">
+      <div class="section-heading">
+        <div><div class="eyebrow">THE COLLECTION</div><h2>Game library <span id="game-count">0 GAMES</span></h2></div>
+        <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find a game..." aria-label="Find a game"></label>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="All">All games</button>
+        <button class="filter" data-filter="Horror">Horror</button>
+        <button class="filter" data-filter="Action">Action</button>
+        <button class="filter" data-filter="Other">Other</button>
+      </div>
+      <div class="game-grid" id="game-grid"></div>
+      <div class="empty" id="empty" hidden>No games found. Try another search.</div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="how-icon">＋</div>
+      <div><div class="eyebrow">GROW YOUR ARCADE</div><h2>Got another game?</h2><p>Drop your HTML game into the <code>games</code> folder, add one entry to <code>games.js</code>, then redeploy on Vercel.</p></div>
+      <a class="outline-btn" href="README.md">Setup guide ↗</a>
+    </section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">P</span> PLAYROOM</a><span>MADE FOR PLAYING.</span></footer>
+
+  <div class="player-modal" id="player-modal" hidden>
+    <div class="player-top"><div><span class="live-dot"></span><strong id="player-title">Game</strong></div><button id="close-player" aria-label="Close game">✕</button></div>
+    <iframe id="game-frame" title="Game window" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+  </div>
+  <script src="games.js"></script><script src="app.js"></script>
+</body>
+</html>
