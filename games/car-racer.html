@@ -75,7 +75,15 @@ onkeydown=e=>{
   if(e.code==='Digit2'&&st.owned[2])setWep(2);
   if(e.code==='Digit3'&&st.owned[3])setWep(3);
 };
-onkeyup=e=>K[e.code]=0;
+if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)document.getElementById('mob-ui').style.display='block';
+const bt=(id,k)=>{const el=document.getElementById(id);if(!el)return;el.ontouchstart=e=>{e.preventDefault();K[k]=1};el.ontouchend=e=>{e.preventDefault();K[k]=0}};
+bt('m-l','KeyA');bt('m-r','KeyD');bt('m-up','KeyW');bt('m-dn','KeyS');
+document.getElementById('m-f').ontouchstart=e=>{e.preventDefault();if(st.run&&!st.dead)tog()};
+document.getElementById('m-sh').ontouchstart=e=>{e.preventDefault();K.Fire=1;if(st.run&&!st.dead)fire()};
+document.getElementById('m-sh').ontouchend=e=>{e.preventDefault();K.Fire=0};
+const mf=document.getElementById('m-fly');
+mf.ontouchstart=e=>{e.preventDefault();K.Space=1;K.ShiftLeft=1};
+mf.ontouchend=e=>{e.preventDefault();K.Space=0;K.ShiftLeft=0};
 const gnd=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({color:0x363b45,roughness:.9}));
 gnd.rotation.x=-Math.PI/2;scn.add(gnd);
 function winTex(wallCol){
