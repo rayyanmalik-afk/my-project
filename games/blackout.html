@@ -332,9 +332,26 @@ bindTouch('t-up','KeyW');bindTouch('t-dn','KeyS');bindTouch('t-lt','KeyA');bindT
 document.getElementById('t-fire').ontouchstart=e=>{e.preventDefault();shoot()};
 document.getElementById('t-eat').ontouchstart=e=>{e.preventDefault();useItem(1)};
 document.getElementById('t-drk').ontouchstart=e=>{e.preventDefault();useItem(2)};
-let lx=0,ly=0;cv.ontouchstart=e=>{lx=e.touches[0].clientX;ly=e.touches[0].clientY};
-cv.ontouchmove=e=>{const tx=e.touches[0].clientX,ty=e.touches[0].clientY;st.yaw-=(tx-lx)*.005;st.pitch=Math.max(-1.1,Math.min(1.1,st.pitch-(ty-ly)*.005));lx=tx;ly=ty};
-
+let lx=0,ly=0,lookId=null;
+window.addEventListener('touchstart',e=>{
+  for(const t of e.changedTouches){
+    if(t.target&&t.target.closest('.tbtn'))continue;
+    if(lookId===null){lookId=t.identifier;lx=t.clientX;ly=t.clientY}
+  }
+},{passive:true});
+window.addEventListener('touchmove',e=>{
+  if(lookId===null)return;
+  for(const t of e.changedTouches){
+    if(t.identifier===lookId){
+      st.yaw-=(t.clientX-lx)*.006;
+      st.pitch=Math.max(-1.1,Math.min(1.1,st.pitch-(t.clientY-ly)*.006));
+      lx=t.clientX;ly=t.clientY;
+    }
+  }
+},{passive:true});
+const endLook=e=>{for(const t of e.changedTouches)if(t.identifier===lookId)lookId=null};
+window.addEventListener('touchend',endLook);
+window.addEventListener('touchcancel',endLook);
 let last=performance.now();
 (function loop(now){
   requestAnimationFrame(loop);
