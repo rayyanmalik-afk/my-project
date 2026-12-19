@@ -16,3 +16,8 @@ window.GAMES = [
     symbol: "✦"
   }
 ];
+window.GAMES = [ ... ],
+  {
+  title: "Blackout: The Liminal Maze",
+  file: "games/blackout.html"
+}
