@@ -1309,7 +1309,7 @@ const known={
 'auth/too-many-requests':'Too many tries. Wait a little, then try again.',
 'auth/network-request-failed':'Could not connect. Check your internet connection.'
 };
-return known[error?.code]||error?.message||'Something went wrong.';
+
 }
 function ensureOnlineConfig(){
 if(!firebaseConfigured||!auth||!db){authMessage(FIREBASE_SETUP_MESSAGE,true);return false}
