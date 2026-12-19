@@ -14,6 +14,12 @@ window.GAMES = [
     category: "Horror",
     file: "games/blackout.html",
     symbol: "🔦"
+  },
+  {
+    title: "Fighter Jet",
+    description: "Take to the skies and shoot down enemy aircraft.",
+    category: "Action",
+    file: "games/base44-game.html",
+    symbol: "✈️"
   }
 ];
-
